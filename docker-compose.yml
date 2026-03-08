@@ -1,0 +1,53 @@
+services:
+  # 模拟 CDN：TLS + Cache + Path Routing
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "3000:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - nextjs_main
+      - nextjs_us
+      - nextjs_eu
+      - nextjs_amea
+
+  nextjs_main:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+      args: { ASSET_PREFIX: '' }
+    environment:
+      - REGION=main
+    expose:
+      - "3000"
+
+  nextjs_us:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+      args: { ASSET_PREFIX: '/us-en' }
+    environment:
+      - REGION=us
+    expose:
+      - "3000"
+
+  nextjs_eu:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+      args: { ASSET_PREFIX: '/eu-en' }
+    environment:
+      - REGION=eu
+    expose:
+      - "3000"
+
+  nextjs_amea:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+      args: { ASSET_PREFIX: '/amea-en' }
+    environment:
+      - REGION=amea
+    expose:
+      - "3000"
